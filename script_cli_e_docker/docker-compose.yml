@@ -1,0 +1,45 @@
+services:
+
+  mailserver:
+    build: ./docker/mailserver
+    hostname: mail.${MAIL_DOMAIN}
+    environment:
+      - MAIL_DOMAIN=${MAIL_DOMAIN}
+      - SASL_USER=${SASL_USER}
+      - SASL_PASSWORD=${SASL_PASSWORD}
+    ports:
+      - "25:25"
+      - "587:587"
+    volumes:
+      - mail_dkim:/etc/opendkim/keys
+      - mail_tls:/etc/postfix/tls
+      - mail_spool:/var/spool/postfix
+    networks:
+      - mailnet
+    restart: unless-stopped
+
+  dispatcher:
+    build:
+      context: .
+      dockerfile: docker/dispatcher/Dockerfile
+    depends_on:
+      - mailserver
+    volumes:
+      - ./config.docker.env:/app/config.env:ro
+      - ./contatos.csv:/app/contatos.csv:ro
+      - ./template.html:/app/template.html:ro
+      - sent_log:/app/data
+    networks:
+      - mailnet
+    # Não sobe automaticamente com "docker compose up" -- é executado sob
+    # demanda com: docker compose run --rm dispatcher
+    profiles: ["tools"]
+
+networks:
+  mailnet:
+
+volumes:
+  mail_dkim:
+  mail_tls:
+  mail_spool:
+  sent_log:

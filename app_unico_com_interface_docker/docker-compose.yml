@@ -1,0 +1,11 @@
+services:
+  disparador:
+    build: .
+    ports:
+      - "5000:5000"
+    volumes:
+      - dados_disparador:/app/dados
+    restart: unless-stopped
+
+volumes:
+  dados_disparador:

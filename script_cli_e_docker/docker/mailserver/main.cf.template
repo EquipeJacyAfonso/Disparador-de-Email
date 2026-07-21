@@ -1,0 +1,37 @@
+myhostname = mail.${MAIL_DOMAIN}
+mydomain = ${MAIL_DOMAIN}
+myorigin = $mydomain
+inet_interfaces = all
+inet_protocols = ipv4
+mydestination = $myhostname, localhost.$mydomain, localhost, $mydomain
+
+# --- Autenticação SASL ---
+smtpd_sasl_type = cyrus
+smtpd_sasl_local_domain = $myhostname
+smtpd_sasl_auth_enable = yes
+smtpd_sasl_security_options = noanonymous
+broken_sasl_auth_clients = yes
+
+smtpd_recipient_restrictions =
+    permit_sasl_authenticated,
+    permit_mynetworks,
+    reject_unauth_destination
+
+# --- TLS (autoassinado, gerado no primeiro start) ---
+smtpd_tls_cert_file = /etc/postfix/tls/cert.pem
+smtpd_tls_key_file = /etc/postfix/tls/key.pem
+smtpd_tls_security_level = may
+smtp_tls_security_level = may
+
+# --- DKIM (via OpenDKIM como milter) ---
+milter_default_action = accept
+milter_protocol = 6
+smtpd_milters = inet:localhost:8891
+non_smtpd_milters = inet:localhost:8891
+
+# --- Logs no stdout do container ---
+maillog_file = /dev/stdout
+
+# --- Limites razoáveis para envio em massa próprio ---
+default_destination_rate_delay = 1s
+default_destination_concurrency_limit = 5
